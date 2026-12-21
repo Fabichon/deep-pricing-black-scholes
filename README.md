@@ -10,16 +10,26 @@ Ce projet démontre l'utilisation du **Deep Learning** pour approximer la formul
 
 ### 🎯 Objectifs
 
-- **Approximation précise** : Reproduire la formule analytique avec un R² > 0.99
-- **Accélération computationnelle** : Inférence 100-1000x plus rapide que le calcul classique
-- **Généralisation** : Performance stable sur données non vues (test set)
+- **Approximation précise** : Reproduire la formule analytique avec un **R² = 0.999987** (RMSE = 0.0848 €, MAE = 0.0640 €)
+- **Accélération computationnelle** : Inférence GPU par lot **×5,75 à ×11,88 plus rapide** que Black-Scholes vectorisé (SciPy) et **×19,01 plus rapide** que le même réseau sur CPU
+- **Généralisation** : Performance stable sur 12 000 options non vues (test set)
 
-## 🚀 Résultats Clés
+## 🚀 Résultats Clés (NVIDIA GeForce RTX 3090)
 
-- ✅ **R² Score** : > 0.99 (explique 99% de la variance)
-- ✅ **Speedup** : x100-1000 sur CPU (x10-50 supplémentaire sur GPU)
-- ✅ **Précision** : Erreur relative moyenne < 1% sur 95% des prédictions
-- ✅ **Architecture** : 2 couches cachées (64 neurones, ReLU activation)
+- ✅ **R² Score** : **`0.999987`** (explique 99,9987 % de la variance)
+- ✅ **Erreur absolue** : **RMSE = `0.0848 €`**, **MAE = `0.0640 €`** (MAE `0.0631 €` sur 100 000 options de benchmark)
+- ✅ **Erreur relative** : médiane **`0.331%`** | MAPE **`0.537%`** (`Call ≥ 1€`) / **`0.296%`** (`Call ≥ 5€`)
+- ✅ **Erreurs relatives < 1%** : **`96.85%`** sur `Call ≥ 5€` | **`87.64%`** sur `Call ≥ 1€` | `71.07%` en global *(19,8 % des options sont `< 1€`, deep OTM)*
+- ✅ **Benchmark (100 000 options, médiane sur 20 runs)** :
+  - **NN GPU (pur, float32)** : **`1.20 ms`** (`83,4 M ops/s`) — **×6,30 vs BS**, **×19,01 vs NN CPU**
+  - **NN GPU (+ copie `.cpu().numpy()`)** : **`1.31 ms`** (`76,1 M ops/s`) — **×5,75 vs BS**
+  - **Black-Scholes (SciPy vectorisé, float64)** : `7.56 ms` (`13,2 M ops/s`)
+  - **NN CPU (float32)** : `22.78 ms` (`4,4 M ops/s`) — plus lent que SciPy vectorisé sur CPU
+- ✅ **Passage à l'échelle (GPU pur vs SciPy, médiane sur 10 runs)** :
+  - `100 000` options : **×5,44** (`7.32 ms` → `1.35 ms`)
+  - `1 000 000` options : **×11,23** (`96.28 ms` → `8.57 ms`)
+  - `10 000 000` options : **×11,88** (`904.76 ms` → `76.18 ms`)
+- ✅ **Architecture** : 2 couches cachées (64 neurones, ReLU activation — 4 609 paramètres)
 
 ## 📐 Formule de Black-Scholes
 
@@ -43,12 +53,14 @@ d₂ = d₁ - σ√T
 ## 📂 Structure du Projet
 
 ```
-Projet IA/
-├── Deep_Pricing_Black_Scholes_NN.ipynb  # Notebook principal (complet)
+deep-pricing-black-scholes/
+├── Deep_Pricing_Black_Scholes_NN.ipynb  # Notebook principal (complet, avec résultats GPU)
 ├── Deep_Pricing_Black_Scholes.py        # Version script Python
-├── option_prices_dataset.csv            # Dataset (généré automatiquement)
-├── README.md                             # Ce fichier
-└── requirements.txt                      # Dépendances Python
+├── convergence.png                      # Courbes de convergence (générées par le notebook)
+├── predictions_vs_real.png              # Graphique prédictions vs vérité terrain
+├── option_prices_dataset.csv            # Dataset (généré automatiquement, gitignoré)
+├── README.md                            # Ce fichier
+└── requirements.txt                     # Dépendances Python
 ```
 
 ## 🔧 Installation
@@ -56,7 +68,7 @@ Projet IA/
 ### 1. Cloner le repository
 
 ```bash
-git clone https://github.com/VOTRE_USERNAME/deep-pricing-black-scholes.git
+git clone https://github.com/Fabichon/deep-pricing-black-scholes.git
 cd deep-pricing-black-scholes
 ```
 
@@ -168,7 +180,7 @@ Projet développé pour candidatures en finance quantitative (stages Quant Analy
 
 ## 📄 License
 
-MIT License - Voir [LICENSE](LICENSE) pour plus de détails.
+MIT License *(fichier `LICENSE` non encore ajouté au dépôt)*
 
 ## 🙏 Remerciements
 
