@@ -44,6 +44,7 @@ wheels/
 *.jpeg
 !predictions_vs_real.png
 !convergence.png
+!greeks_autograd.png
 
 # IDEs
 .vscode/

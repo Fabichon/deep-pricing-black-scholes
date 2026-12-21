@@ -3,6 +3,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-red.svg)](https://pytorch.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Fabichon/deep-pricing-black-scholes/blob/master/Deep_Pricing_Black_Scholes_NN.ipynb)
 
 ## 📊 Description
 
@@ -21,14 +22,19 @@ Ce projet démontre l'utilisation du **Deep Learning** pour approximer la formul
 - ✅ **Erreur relative** : médiane **`0.331%`** | MAPE **`0.537%`** (`Call ≥ 1€`) / **`0.296%`** (`Call ≥ 5€`)
 - ✅ **Erreurs relatives < 1%** : **`96.85%`** sur `Call ≥ 5€` | **`87.64%`** sur `Call ≥ 1€` | `71.07%` en global *(19,8 % des options sont `< 1€`, deep OTM)*
 - ✅ **Benchmark (100 000 options, médiane sur 20 runs)** :
-  - **NN GPU (pur, float32)** : **`1.20 ms`** (`83,4 M ops/s`) — **×6,30 vs BS**, **×19,01 vs NN CPU**
-  - **NN GPU (+ copie `.cpu().numpy()`)** : **`1.31 ms`** (`76,1 M ops/s`) — **×5,75 vs BS**
-  - **Black-Scholes (SciPy vectorisé, float64)** : `7.56 ms` (`13,2 M ops/s`)
-  - **NN CPU (float32)** : `22.78 ms` (`4,4 M ops/s`) — plus lent que SciPy vectorisé sur CPU
+  - **NN GPU (pur, float32)** : **`1.20 ms`** (`83,6 M ops/s`) — **×5,73 vs BS**, **×13,13 vs NN CPU**
+  - **NN GPU (+ copie `.cpu().numpy()`)** : **`1.28 ms`** (`78,1 M ops/s`) — **×5,35 vs BS**
+  - **Black-Scholes (SciPy vectorisé, float64)** : `6.85 ms` (`14,6 M ops/s`)
+  - **NN CPU (float32)** : `15.70 ms` (`6,4 M ops/s`) — plus lent que SciPy vectorisé sur CPU
 - ✅ **Passage à l'échelle (GPU pur vs SciPy, médiane sur 10 runs)** :
-  - `100 000` options : **×5,44** (`7.32 ms` → `1.35 ms`)
-  - `1 000 000` options : **×11,23** (`96.28 ms` → `8.57 ms`)
-  - `10 000 000` options : **×11,88** (`904.76 ms` → `76.18 ms`)
+  - `100 000` options : **×5,60** (`6.66 ms` → `1.19 ms`)
+  - `1 000 000` options : **×10,93** (`92.21 ms` → `8.44 ms`)
+  - `10 000 000` options : **×11,82** (`896.80 ms` → `75.86 ms`)
+- ✅ **Greeks via PyTorch `autograd`** (sans ré-entraînement) :
+  - **Delta ($\partial C/\partial S$)** : **`R² = 0.997480`**, `MAE = 0.01268`
+  - **Vega ($\partial C/\partial \sigma$)** : **`R² = 0.987434`**, `MAE = 1.43818`
+  - **Gamma ($\partial^2 C/\partial S^2$)** : **`0.000000`** *(comportement attendu avec ReLU, linéaire par morceaux)*
+- ✅ **Non-arbitrage** : `C ≤ S` respecté à **100 %** ; `5.49%`–`5.72%` de violations > `0.01€` sur les bornes inférieures (pire écart `-0.2294€`), typique d'un MLP non contraint.
 - ✅ **Architecture** : 2 couches cachées (64 neurones, ReLU activation — 4 609 paramètres)
 
 ## 📐 Formule de Black-Scholes
@@ -58,7 +64,9 @@ deep-pricing-black-scholes/
 ├── Deep_Pricing_Black_Scholes.py        # Version script Python
 ├── convergence.png                      # Courbes de convergence (générées par le notebook)
 ├── predictions_vs_real.png              # Graphique prédictions vs vérité terrain
+├── greeks_autograd.png                  # Comparaison Greeks (autograd vs analytique)
 ├── option_prices_dataset.csv            # Dataset (généré automatiquement, gitignoré)
+├── LICENSE                              # Licence MIT
 ├── README.md                            # Ce fichier
 └── requirements.txt                     # Dépendances Python
 ```
@@ -130,6 +138,12 @@ Les points se concentrent sur la diagonale y=x, démontrant l'excellente approxi
 
 Convergence rapide sans overfitting (courbes train/test parallèles).
 
+### Greeks par Autodifférentiation PyTorch (`autograd`)
+
+![Greeks Autograd](greeks_autograd.png)
+
+Delta (`R² = 0.99748`) et Vega (`R² = 0.98743`) sont fidèlement retrouvés sans ré-entraînement ; le profil de Delta en escalier illustre directement la nature linéaire par morceaux de l'activation ReLU (d'où Gamma = 0).
+
 ## 🎓 Concepts Démontrés
 
 ### Finance Quantitative
@@ -180,7 +194,7 @@ Projet développé pour candidatures en finance quantitative (stages Quant Analy
 
 ## 📄 License
 
-MIT License *(fichier `LICENSE` non encore ajouté au dépôt)*
+MIT License - Voir [LICENSE](LICENSE) pour plus de détails.
 
 ## 🙏 Remerciements
 
