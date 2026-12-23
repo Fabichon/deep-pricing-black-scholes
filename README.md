@@ -11,6 +11,8 @@ Ce projet démontre l'utilisation du **Deep Learning** pour approximer la formul
 
 > **Pourquoi Black-Scholes ?** La formule analytique étant en forme fermée (*closed-form*), elle fournit une vérité terrain exacte pour évaluer précision, sensibilités et invariants financiers, avant d'étendre la même démarche aux produits **sans formule fermée** (options exotiques, valorisation Monte Carlo / EDP, modèles à volatilité stochastique).
 
+> ➡️ **La suite de ce projet :** [deep-pricing-asian-options](https://github.com/Fabichon/deep-pricing-asian-options) applique cette démarche aux options asiatiques, avec un réseau entraîné aussi sur les Greeks et un benchmark GPU contre GPU.
+
 ### 🎯 Objectifs
 
 - **Approximation précise** : Reproduire la formule analytique avec un **R² = 0.999987** (`RMSE = 0.0848 €`, `MAE = 0.0640 €`) sur 12 000 options non vues
